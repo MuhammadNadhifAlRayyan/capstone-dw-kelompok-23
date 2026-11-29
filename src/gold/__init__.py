@@ -20,11 +20,20 @@ def jalankan(silver):
     panel_provinsi.to_parquet(GOLD_DIR / "panel_provinsi_bencana.parquet", index=False)
     selected_national.to_parquet(GOLD_DIR / "gold_nasional.parquet", index=False)
 
-    from src.gold import muat_sql, nasional
+    panel_lengkap = panel.jalankan(silver)
+    nasional_lengkap = nasional_gold.jalankan(silver)
+    rekonsiliasi_lengkap = rekonsiliasi.jalankan(nasional_lengkap)
+    laporan_nasional = nasional.jalankan(silver)
 
-    integrasi = nasional.jalankan(selected_national)
+    integrasi = {
+        "panel": panel_lengkap,
+        "nasional": nasional_lengkap,
+        "rekonsiliasi": rekonsiliasi_lengkap,
+        "nasional_silver": laporan_nasional["nasional"],
+        "pasangan": laporan_nasional["pasangan"],
+    }
     integrasi["panel_provinsi"] = panel_provinsi
     integrasi["nasional_terpilih"] = selected_national
-    integrasi["baris_sql"] = muat_sql.jalankan(silver)
+    integrasi["baris_sql"] = muat_sql.jalankan(silver, integrasi)
     integrasi["gold_selection_counts"] = selection_counts
     return integrasi
