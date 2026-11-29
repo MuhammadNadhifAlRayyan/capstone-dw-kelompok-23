@@ -125,6 +125,18 @@ class GoldRuleTests(unittest.TestCase):
 
     def test_gold_pipeline_result_exposes_selection_counts(self):
         counts = {"K-101": 9, "K-102": 4, "K-103": 2, "K-104": 0, "K-105": 0}
+        panel = pd.DataFrame({"indikator": ["kejadian"]})
+        nasional = pd.DataFrame({"seri_kode": ["kejadian"]})
+        rekonsiliasi = pd.DataFrame({"pasangan_id": ["P1"]})
+        silver = pd.DataFrame({"nilai": [1]})
+
+        def load_sql(received_silver, received_gold):
+            self.assertIs(received_silver, silver)
+            self.assertIs(received_gold["panel"], panel)
+            self.assertIs(received_gold["nasional"], nasional)
+            self.assertIs(received_gold["rekonsiliasi"], rekonsiliasi)
+            return 7
+
         with tempfile.TemporaryDirectory() as output_directory:
             with (
                 patch.object(gold, "GOLD_DIR", Path(output_directory)),
@@ -133,11 +145,22 @@ class GoldRuleTests(unittest.TestCase):
                     "bentuk_panel_gold",
                     return_value=(pd.DataFrame({"tahun": [2020]}), pd.DataFrame(), counts),
                 ),
-                patch("src.gold.nasional.jalankan", return_value={}),
-                patch("src.gold.muat_sql.jalankan", return_value=1),
+                patch.object(gold.panel, "jalankan", return_value=panel),
+                patch.object(
+                    gold.nasional,
+                    "jalankan",
+                    return_value={"nasional": pd.DataFrame(), "pasangan": pd.DataFrame()},
+                ),
+                patch.object(gold.nasional_gold, "jalankan", return_value=nasional),
+                patch.object(gold.rekonsiliasi, "jalankan", return_value=rekonsiliasi),
+                patch.object(gold.muat_sql, "jalankan", side_effect=load_sql),
             ):
-                result = gold.jalankan(pd.DataFrame({"nilai": [1]}))
+                result = gold.jalankan(silver)
         self.assertEqual(result["gold_selection_counts"], counts)
+        self.assertEqual(result["baris_sql"], 7)
+        self.assertIs(result["panel"], panel)
+        self.assertIs(result["nasional"], nasional)
+        self.assertIs(result["rekonsiliasi"], rekonsiliasi)
 
     def test_sums_disaster_type_rows_when_no_direct_total_exists(self):
         source = pd.DataFrame(
