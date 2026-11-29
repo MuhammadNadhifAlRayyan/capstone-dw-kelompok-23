@@ -12,6 +12,28 @@ Dihasilkan `python pipeline.py` (`src/gold/panel.py`) dari Silver, grid, dan kat
 
 Baris Silver provinsi yang tidak masuk panel (rincian lain atau berkas lain): 14,988.
 
+## Pemetaan Seluruh Seri Utama (14 Seri BNPB + 1 WDI)
+
+Tabel berikut memetakan seluruh 14 seri utama BNPB yang diminta beserta 1 seri pembanding WDI ke panel provinsi Gold atau tabel nasional Gold:
+
+| No | `seri_kode` | Satuan | Tingkat Sumber | Masuk Panel Provinsi? | Alokasi Gold & Alasan |
+|:--:|---|---|:---:|:---:|---|
+| 1 | `kejadian` | kejadian | Provinsi | **Ya** | `data/gold/panel.parquet` (608 sel terisi) |
+| 2 | `rumah_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (144 sel terisi) |
+| 3 | `rumah_terendam` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (68 sel terisi) |
+| 4 | `fasyankes_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |
+| 5 | `satuan_pendidikan_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |
+| 6 | `jembatan_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |
+| 7 | `kantor_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |
+| 8 | `rumah_ibadat_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |
+| 9 | `kios_toko_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (38 sel terisi) |
+| 10 | `pabrik_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (38 sel terisi) |
+| 11 | `nilai_kerusakan` | rupiah | Provinsi | **Ya** | `data/gold/panel.parquet` (131 sel terisi) |
+| 12 | `nilai_kerugian` | rupiah | Provinsi | **Ya** | `data/gold/panel.parquet` (131 sel terisi) |
+| 13 | `luas_sawah_rusak` | hektar | Nasional | **Tidak** | **Tabel Nasional (`data/gold/gold_nasional.parquet`)**. Sumber asli CKAN BNPB (`cda5f236`) hanya dirilis pada agregat nasional (`wilayah_kode = 9999`), tanpa rincian per provinsi (`docs/seri.csv` baris 12, log K-044). Sesuai panduan kelompok, data nasional tidak dipecah ke provinsi. |
+| 14 | `luas_lahan_kebun_hutan_rusak` | hektar | Nasional | **Tidak** | **Tabel Nasional (`data/gold/gold_nasional.parquet`)**. Sama dengan sawah, sumber asli CKAN BNPB (`1e489e0a`) hanya tersedia pada tingkat nasional (`wilayah_kode = 9999`, `docs/seri.csv` baris 13, log K-044). |
+| 15 | `EN.CLC.MDAT.ZS` | persen | Nasional | **Tidak** | **Tabel Nasional & Rekonsiliasi (`data/gold/nasional.parquet`, `rekonsiliasi.parquet`)**. Seri pembanding Bank Dunia (WDI) hanya tersedia pada tingkat nasional (`wilayah_kode = 9999`) sebagai konteks. |
+
 ## Indikator
 
 | indikator | satuan | periode | jumlah_periode | sel | terisi | ditandai |

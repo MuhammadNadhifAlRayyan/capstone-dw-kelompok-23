@@ -123,6 +123,25 @@ def jalankan(silver):
         "4. **Periode**: disimpan apa adanya; tidak dirata-rata ke tahunan.\n"
         "5. **Penanda**: outlier, patahan, dan galat input dari Sprint 1 ikut sebagai kolom `penanda`; nilainya tidak diubah.",
         f"Baris Silver provinsi yang tidak masuk panel (rincian lain atau berkas lain): {tidak_terpilih:,}.",
+        "## Pemetaan Seluruh Seri Utama (14 Seri BNPB + 1 WDI)\n\n"
+        "Tabel berikut memetakan seluruh 14 seri utama BNPB yang diminta beserta 1 seri pembanding WDI ke panel provinsi Gold atau tabel nasional Gold:\n\n"
+        "| No | `seri_kode` | Satuan | Tingkat Sumber | Masuk Panel Provinsi? | Alokasi Gold & Alasan |\n"
+        "|:--:|---|---|:---:|:---:|---|\n"
+        "| 1 | `kejadian` | kejadian | Provinsi | **Ya** | `data/gold/panel.parquet` (608 sel terisi) |\n"
+        "| 2 | `rumah_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (144 sel terisi) |\n"
+        "| 3 | `rumah_terendam` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (68 sel terisi) |\n"
+        "| 4 | `fasyankes_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |\n"
+        "| 5 | `satuan_pendidikan_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |\n"
+        "| 6 | `jembatan_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |\n"
+        "| 7 | `kantor_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |\n"
+        "| 8 | `rumah_ibadat_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (106 sel terisi) |\n"
+        "| 9 | `kios_toko_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (38 sel terisi) |\n"
+        "| 10 | `pabrik_rusak` | unit | Provinsi | **Ya** | `data/gold/panel.parquet` (38 sel terisi) |\n"
+        "| 11 | `nilai_kerusakan` | rupiah | Provinsi | **Ya** | `data/gold/panel.parquet` (131 sel terisi) |\n"
+        "| 12 | `nilai_kerugian` | rupiah | Provinsi | **Ya** | `data/gold/panel.parquet` (131 sel terisi) |\n"
+        "| 13 | `luas_sawah_rusak` | hektar | Nasional | **Tidak** | **Tabel Nasional (`data/gold/gold_nasional.parquet`)**. Sumber asli CKAN BNPB (`cda5f236`) hanya dirilis pada agregat nasional (`wilayah_kode = 9999`), tanpa rincian per provinsi (`docs/seri.csv` baris 12, log K-044). Sesuai panduan kelompok, data nasional tidak dipecah ke provinsi. |\n"
+        "| 14 | `luas_lahan_kebun_hutan_rusak` | hektar | Nasional | **Tidak** | **Tabel Nasional (`data/gold/gold_nasional.parquet`)**. Sama dengan sawah, sumber asli CKAN BNPB (`1e489e0a`) hanya tersedia pada tingkat nasional (`wilayah_kode = 9999`, `docs/seri.csv` baris 13, log K-044). |\n"
+        "| 15 | `EN.CLC.MDAT.ZS` | persen | Nasional | **Tidak** | **Tabel Nasional & Rekonsiliasi (`data/gold/nasional.parquet`, `rekonsiliasi.parquet`)**. Seri pembanding Bank Dunia (WDI) hanya tersedia pada tingkat nasional (`wilayah_kode = 9999`) sebagai konteks. |",
         "## Indikator", tabel_md(ringkas),
         "## Status sel", tabel_md(status),
         "`terisi` = ada angka; kategori lain berasal dari grid Sprint 1 (`reports/kelengkapan-panel.md`). Sel kosong "
