@@ -70,10 +70,33 @@ Seluruh selisih apa adanya tetap ditampilkan tanpa ada yang dihapus atau disamak
 
 ### Validasi dan reproduksibilitas
 
-Validasi skema mencatat **12 dari 12 aturan lolos** dan **11 kolom terdokumentasi** ([metrics NIM 124450063](../results/124450063/metrics.json#L2-L7)). Jumlah baris, seri, dan wilayah Silver dapat diperiksa dengan query di atas. Pemuatan SQLite juga menghasilkan 18.187 baris ([hasil pemuatan](../docs/tahap-5-penyimpanan.md#L59-L65)); pilihan dan skemanya dijelaskan di [pemuat SQLite](../src/silver/sqlite.py).
+Validasi skema Silver dan Gold mencatat **24 aturan dievaluasi: 20 aturan keras LOLOS** (termasuk seluruh 7 aturan umum Silver, 3 aturan keras kasus, serta seluruh 10 aturan keras Gold dan rekonsiliasi) dan **4 aturan peringatan** yang memang dipertahankan apa adanya untuk transparansi audit ([`reports/validasi.md`](validasi.md#L5-L30); [`results/124450063/metrics.json`](../results/124450063/metrics.json)).
 
-Catatan Sprint 1 melaporkan langkah ekstraksi selesai dalam 1,5 detik; itu waktu langkah ekstraksi, bukan waktu seluruh pipeline ([catatan NIM 124450071](../sprint/sprint-1/124450071.md#L18)).
+Pada uji reproduksi penuh dari klon bersih hingga terbentuknya `silver.parquet`, seluruh berkas Gold Parquet, dan `gudang.duckdb`, `python pipeline.py` selesai dalam **43,9 detik** pada mesin Windows (`results/124450071/metrics.json` / [`reports/individu/124450071.md`](individu/124450071.md)) dan **6,8 detik** pada eksekusi lokal macOS ketika data mentah sudah tersedia, dengan hasil 5 berkas Parquet yang identik (`equals() == True`).
+
+**Perintah reproduksi** (sama dengan `README.md`):
+
+```bash
+git clone https://github.com/MuhammadNadhifAlRayyan/capstone-dw-kelompok-23.git && cd capstone-dw-kelompok-23
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python unduh_data.py --kasus 23
+python pipeline.py
+python -m src.common.skema data/silver/silver.parquet
+```
+
+**Keterbatasan yang tersisa:**
+- **Tahap 7 (Skala arsip WDI & benchmark pandas vs DuckDB):** Modul `src/skala/` untuk memproses 142 rilis arsip WDI serta perbandingan empiris kinerja kueri pandas vs DuckDB belum sempat dikerjakan.
+- **Cakupan provinsi seri luas lahan:** Seri `luas_sawah_rusak` dan `luas_lahan_kebun_hutan_rusak` hanya tersedia di tingkat nasional (`wilayah_kode = 9999`) pada sumber mentah CKAN BNPB sehingga tidak masuk panel provinsi Gold (`panel.parquet`), melainkan ditempatkan di `gold_nasional.parquet` ([`panel-gold.md`](panel-gold.md)).
+- **Penyesuaian inflasi nilai moneter:** Seri `nilai_kerugian` dan `nilai_kerusakan` (rupiah) masih berupa nilai nominal dengan transformasi tambahan `log1p` karena indeks harga dan tahun dasar belum ditetapkan ([`K-104`](../log-keputusan.csv#L55)).
 
 ### Pembagian kerja
 
-Catatan pekerjaan Sprint 1 tersedia di [folder sprint](../sprint/sprint-1/); metrik anggota tersedia di [folder results](../results/).
+| NIM | Nama | Komponen | Tugas sampingan | Bagian laporan yang ditulis |
+|---|---|---|---|---|
+| `124450048` | Nabila Nur Azizah | Transformasi & Panel Gold (Tahap 4) | Koordinator tim & perumusan Sprint Goal | [`reports/panel-gold.md`](panel-gold.md), bagian *Validasi & reproduksibilitas* serta *Pembagian kerja* di `reports/tim.md`, dan `reports/individu/124450048.md` |
+| `124450044` | Selma Siti Aisyah | Ekstraksi, Lineage, & Tabel Nasional Gold (Tahap 1 & 6) | Penelusuran lineage `_berkas_raw` / `_sha256_raw` | [`reports/ekstraksi.md`](ekstraksi.md), bagian *Data & lineage* di `reports/tim.md`, dan `reports/individu/124450044.md` |
+| `124450091` | Alya Ramadhanti | Profil, Deteksi Anomali, & Pembersihan (Tahap 2–3) | Aturan seleksi observasi Gold (`src/gold/aturan.py`) | [`reports/anomali.md`](anomali.md), bagian *Masalah data & penanganannya* di `reports/tim.md`, dan `reports/individu/124450091.md` |
+| `124450071` | Muhammad Nadhif Al Rayyan | Penyimpanan SQL DuckDB (Tahap 5) | Reproduksi klon bersih, `DEMO.md`, & `README.md` | [`reports/basis-data.md`](basis-data.md), bagian *Penyimpanan Basis Data SQL* di `reports/tim.md`, dan `reports/individu/124450071.md` |
+| `124450080` | Abigael Limbong | Integrasi & Rekonsiliasi Nasional (Tahap 6) | Audit pasangan & sinkronisasi metrik rekonsiliasi | [`reports/rekonsiliasi.md`](rekonsiliasi.md), bagian *Integrasi & rekonsiliasi* di `reports/tim.md`, dan `reports/individu/124450080.md` |
+| `124450063` | Fernando Dimetrius Barus | Validasi Skema & Dokumentasi (Tahap 8) | Pemeliharaan `docs/data-dictionary.md` & `tests/` | [`reports/validasi.md`](validasi.md), bagian *Ringkasan* di `reports/tim.md`, dan `reports/individu/124450063.md` |
